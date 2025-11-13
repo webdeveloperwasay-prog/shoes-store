@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Anytime Collection - Modern Footwear</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Custom styles for a modern aesthetic */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        :root {
+            --primary-color: #EF4444; /* Red 500 */
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa; /* Light gray background */
+        }
+        .text-primary { color: var(--primary-color); }
+        .bg-primary { background-color: var(--primary-color); }
+        .hover\:bg-primary-dark:hover { background-color: #DC2626; /* Red 600 */ }
+
+        /* Hide the mobile filter menu by default */
+        #filter-menu {
+            transition: transform 0.3s ease-in-out;
+            transform: translateX(-100%);
+            z-index: 40;
+        }
+        #filter-menu.open {
+            transform: translateX(0);
+        }
+        /* Style for the sticky sidebar on larger screens */
+        @media (min-width: 1024px) {
+            #filter-menu {
+                transform: none; /* Always visible on large screens */
+                position: sticky;
+                top: 0;
+                height: 100vh;
+            }
+        }
+        /* Custom scrollbar for better look */
+        .product-grid-container::-webkit-scrollbar {
+            width: 8px;
+        }
+        .product-grid-container::-webkit-scrollbar-thumb {
+            background-color: #d1d5db; /* Gray 300 */
+            border-radius: 4px;
+        }
+        .product-card {
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s;
+        }
+        .product-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Header / Navigation -->
+    <header class="bg-white shadow-md sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+            <!-- Logo -->
+            <a href="#" class="text-3xl font-bold tracking-tight text-gray-800">
+                <span class="text-primary">Anytime</span> Collection
+            </a>
+
+            <!-- Cart and Mobile Menu Button -->
+            <div class="flex items-center space-x-4">
+                <button id="cart-button" class="relative p-2 rounded-full hover:bg-gray-100 transition">
+                    <!-- Icon from lucide-react equivalent (Shopping Bag) -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-gray-700">
+                        <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <path d="M16 10a4 4 0 0 1-8 0"></path>
+                    </svg>
+                    <span id="cart-count" class="absolute top-0 right-0 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white transform translate-x-1/2 -translate-y-1/2 bg-primary rounded-full">0</span>
+                </button>
+
+                <!-- Mobile Filter Button (only visible on small screens) -->
+                <button id="mobile-filter-button" class="lg:hidden p-2 rounded-full hover:bg-gray-100 transition">
+                    <!-- Icon for Filter -->
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6 text-gray-700">
+                        <polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"></polygon>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <div class="flex flex-1 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+        <!-- Filter Sidebar (Hidden on mobile by default) -->
+        <div id="filter-menu" class="fixed inset-y-0 left-0 w-64 bg-white p-6 border-r lg:static lg:block lg:w-72 lg:p-0 lg:border-r-0 product-grid-container overflow-y-auto">
+            <h2 class="text-xl font-bold mb-6 text-gray-800 flex justify-between items-center">
+                Filters
+                <button id="close-filter-button" class="lg:hidden text-gray-500 hover:text-gray-800 transition">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-6 h-6"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </h2>
+
+            <!-- Search Bar -->
+            <div class="mb-6">
+                <label for="search" class="block text-sm font-medium text-gray-700 mb-2">Search Name</label>
+                <input type="text" id="search" placeholder="E.g., Runner" class="w-full border-gray-300 rounded-lg shadow-sm focus:border-primary focus:ring-primary p-2">
+            </div>
+
+            <!-- Category Filter -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-3">Category</h3>
+                <div id="category-filter" class="space-y-2">
+                    <!-- Checkboxes will be populated by JS -->
+                </div>
+            </div>
+
+            <!-- Size Filter -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-3">Size (US)</h3>
+                <div id="size-filter" class="flex flex-wrap gap-2">
+                    <!-- Size buttons will be populated by JS -->
+                </div>
+            </div>
+
+            <!-- Price Range Filter -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-3">Price Range</h3>
+                <input type="range" id="price-range" min="30" max="250" value="250" class="w-full h-2 bg-gray-200 rounded-lg appearance-none cursor-pointer range-lg focus:outline-none">
+                <div class="flex justify-between text-sm text-gray-600 mt-1">
+                    <span>$30</span>
+                    <span id="max-price-display">$250</span>
+                </div>
+            </div>
+
+            <!-- Sort By -->
+            <div class="mb-6">
+                <h3 class="font-semibold text-gray-800 mb-3">Sort By</h3>
+                <select id="sort-by" class="w-full border-gray-300 rounded-lg shadow-sm focus:border-primary focus:ring-primary p-2">
+                    <option value="default">Default</option>
+                    <option value="price-asc">Price: Low to High</option>
+                    <option value="price-desc">Price: High to Low</option>
+                    <option value="name-asc">Name: A-Z</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Product Grid -->
+        <main class="flex-1 lg:ml-8">
+            <h1 class="text-3xl font-extrabold text-gray-900 mb-6 border-b pb-4">Our Footwear Collection</h1>
+            <div id="product-list" class="grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3">
+                <!-- Products will be rendered here by JavaScript -->
+            </div>
+            <p id="no-results" class="hidden text-center py-12 text-gray-500 text-lg">
+                No products match your current filters. Try broadening your search!
+            </p>
+        </main>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 text-center">
+            <p>&copy; 2025 Anytime Collection. All rights reserved. | Designed with <span class="text-primary">❤️</span> and Tailwind CSS.</p>
+        </div>
+    </footer>
+
+    <!-- Notification Container (for cart messages) -->
+    <div id="notification-container" class="fixed bottom-4 right-4 space-y-2 z-50"></div>
+
+    <script>
+        // --- MOCK PRODUCT DATA (Enhanced with actual shoe images and URL comments) ---
+        const PRODUCTS = [
+            // Image Source: https://unsplash.com/photos/a-red-and-black-pair-of-nike-shoes-M_g_P6W6p4E
+            { id: 1, name: 'Cloudfoam Daily', category: 'Running', price: 120.00, sizes: [7, 8, 9, 10, 11], color: 'Crimson/Black', image: 'https://images.unsplash.com/photo-1542291026-7eec264c67f9?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-white-sneakers-on-a-white-background-t-q_qCgYf4s
+            { id: 2, name: 'Classic Low Canvas', category: 'Casual', price: 65.50, sizes: [6, 7, 8, 9, 10], color: 'White', image: 'https://images.unsplash.com/photo-1595950653106-6c9ebd6040cd?q=80&w=1935&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-brown-leather-boot-with-white-laces-R1W2R3i-YfU
+            { id: 3, name: 'Trail Hiker Pro', category: 'Boots', price: 185.00, sizes: [9, 10, 11, 12], color: 'Brown Leather', image: 'https://images.unsplash.com/photo-1606107555027-d021c337ce21?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-black-and-white-sneakers-q0-K8789N2Q
+            { id: 4, name: 'Sleek Minimalist', category: 'Casual', price: 95.00, sizes: [7, 8, 9, 10, 11], color: 'Jet Black', image: 'https://images.unsplash.com/photo-1600269466540-c75267035546?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-blue-and-white-pair-of-sneakers-on-a-wooden-floor-m3z1sEaW4g4
+            { id: 5, name: 'Basketball Elite', category: 'Performance', price: 150.00, sizes: [8, 9, 10, 11, 12], color: 'Electric Blue', image: 'https://images.unsplash.com/photo-1607954932230-e8837330222f?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-green-and-white-shoes-with-laces-bF-N6_nN7Q8
+            { id: 6, name: 'Retro 99 Trainer', category: 'Running', price: 110.00, sizes: [6, 7, 8, 9, 10], color: 'Neon Green', image: 'https://images.unsplash.com/photo-1609101032890-48e025f82440?q=80&w=1932&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-black-dress-shoes-with-laces-y4tC-0d0zO8
+            { id: 7, name: 'Formal Oxford', category: 'Dress', price: 210.00, sizes: [9, 10, 11, 12], color: 'Black Patent', image: 'https://images.unsplash.com/photo-1516762689617-e1cffdfcd1e5?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-brown-flip-flops-on-a-wooden-table-qC_3_3x_k8o
+            { id: 8, name: 'Waterproof Sandal', category: 'Casual', price: 45.00, sizes: [6, 7, 8, 9, 10], color: 'Sand/Gray', image: 'https://images.unsplash.com/photo-1582233946255-a0d33e7ffdfb?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-brown-and-black-hiking-boots-on-a-wooden-surface-Xw_hT8V9_5Q
+            { id: 9, name: 'Climbing High-Top', category: 'Boots', price: 230.00, sizes: [8, 9, 10], color: 'Forest Green', image: 'https://images.unsplash.com/photo-1607310892900-3323a65215bc?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-running-shoes-on-a-white-background-w_M7f0c1P3c
+            { id: 10, name: 'Mesh Sprinter', category: 'Running', price: 135.00, sizes: [7, 8, 9, 10, 11], color: 'Silver/Teal', image: 'https://images.unsplash.com/photo-1579339316045-31e83162b6cf?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-brown-leather-shoes-with-a-white-sole-o-8oWq5x3z0
+            { id: 11, name: 'Suede Loafer', category: 'Dress', price: 160.00, sizes: [8, 9, 10, 11, 12], color: 'Navy Suede', image: 'https://images.unsplash.com/photo-1616782293026-b844f2d3408f?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-gray-and-white-sneakers-on-a-white-background-2KkI_j-nF04
+            { id: 12, name: 'Urban Sneaker', category: 'Casual', price: 105.00, sizes: [7, 8, 9, 10], color: 'Gray/White', image: 'https://images.unsplash.com/photo-1552346154-21d32810cdfd?q=80&w=2070&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+            // Image Source: https://unsplash.com/photos/a-pair-of-black-winter-boots-with-red-laces-d5vFfI_jH1w
+            { id: 13, name: 'Winter Boot', category: 'Boots', price: 199.00, sizes: [9, 10, 11, 12], color: 'Black Insulated', image: 'https://images.unsplash.com/photo-1520111166316-c7255979505a?q=80&w=1974&auto=format&fit=crop&ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D' },
+        ];
+
+        // --- GLOBAL STATE ---
+        let cartCount = 0;
+        let filters = {
+            search: '',
+            categories: new Set(),
+            sizes: new Set(),
+            maxPrice: 250,
+            sortBy: 'default'
+        };
+
+        // --- DOM REFERENCES ---
+        const productList = document.getElementById('product-list');
+        const cartCountEl = document.getElementById('cart-count');
+        const categoryFilterEl = document.getElementById('category-filter');
+        const sizeFilterEl = document.getElementById('size-filter');
+        const priceRangeEl = document.getElementById('price-range');
+        const maxPriceDisplayEl = document.getElementById('max-price-display');
+        const sortByEl = document.getElementById('sort-by');
+        const searchEl = document.getElementById('search');
+        const noResultsEl = document.getElementById('no-results');
+
+        // Mobile Filter Elements
+        const mobileFilterButton = document.getElementById('mobile-filter-button');
+        const filterMenu = document.getElementById('filter-menu');
+        const closeFilterButton = document.getElementById('close-filter-button');
+
+        // --- UTILITY FUNCTIONS ---
+
+        /**
+         * Shows a transient notification message at the bottom right of the screen.
+         * @param {string} message - The message to display.
+         * @param {string} type - 'success' or 'error'.
+         */
+        function showNotification(message, type = 'success') {
+            const container = document.getElementById('notification-container');
+            const color = type === 'success' ? 'bg-green-500' : 'bg-red-500';
+
+            const notification = document.createElement('div');
+            notification.className = `p-3 rounded-lg shadow-xl text-white ${color} transition transform opacity-0 translate-y-4`;
+            notification.textContent = message;
+
+            container.appendChild(notification);
+
+            // Animate in
+            setTimeout(() => {
+                notification.classList.remove('opacity-0', 'translate-y-4');
+                notification.classList.add('opacity-100', 'translate-y-0');
+            }, 10);
+
+            // Animate out and remove
+            setTimeout(() => {
+                notification.classList.remove('opacity-100', 'translate-y-0');
+                notification.classList.add('opacity-0', 'translate-y-4');
+            }, 3000);
+
+            setTimeout(() => {
+                notification.remove();
+            }, 3500); // Remove after animation finishes
+        }
+
+        /**
+         * Creates the HTML structure for a single product card.
+         * @param {object} product - The product data object.
+         * @returns {string} The HTML string for the product card.
+         */
+        function createProductCard(product) {
+            return `
+                <div class="product-card bg-white rounded-xl overflow-hidden group">
+                    <div class="h-48 overflow-hidden">
+                        <!-- Product Image - uses Unsplash link. On error, displays a simple fallback placeholder. -->
+                        <img src="${product.image}" onerror="this.onerror=null; this.src='https://placehold.co/400x300/a3a3a3/ffffff?text=Image+Missing';" alt="${product.name}" class="w-full h-full object-cover transition duration-300 group-hover:scale-105">
+                    </div>
+                    <div class="p-6">
+                        <span class="text-xs font-medium text-primary uppercase tracking-wider">${product.category}</span>
+                        <h3 class="text-xl font-semibold text-gray-900 mt-1 mb-2">${product.name}</h3>
+                        <p class="text-gray-600 mb-4">${product.color}</p>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-gray-800">$${product.price.toFixed(2)}</span>
+                            <button data-id="${product.id}" class="add-to-cart-btn px-4 py-2 text-white bg-primary rounded-full font-semibold hover:bg-primary-dark transition duration-300 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2">
+                                Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Renders the filtered and sorted products to the DOM.
+         */
+        function renderProducts() {
+            let filteredProducts = PRODUCTS.filter(product => {
+                const nameMatch = product.name.toLowerCase().includes(filters.search.toLowerCase());
+                const categoryMatch = filters.categories.size === 0 || filters.categories.has(product.category);
+                const sizeMatch = filters.sizes.size === 0 || Array.from(filters.sizes).some(s => product.sizes.includes(parseInt(s)));
+                const priceMatch = product.price <= filters.maxPrice;
+
+                return nameMatch && categoryMatch && sizeMatch && priceMatch;
+            });
+
+            // Apply Sorting
+            switch (filters.sortBy) {
+                case 'price-asc':
+                    filteredProducts.sort((a, b) => a.price - b.price);
+                    break;
+                case 'price-desc':
+                    filteredProducts.sort((a, b) => b.price - a.price);
+                    break;
+                case 'name-asc':
+                    filteredProducts.sort((a, b) => a.name.localeCompare(b.name));
+                    break;
+                // 'default' case does nothing
+            }
+
+            // Render Results
+            productList.innerHTML = filteredProducts.map(createProductCard).join('');
+
+            // Toggle No Results Message
+            if (filteredProducts.length === 0) {
+                noResultsEl.classList.remove('hidden');
+            } else {
+                noResultsEl.classList.add('hidden');
+            }
+
+            // Re-attach listeners to new buttons
+            attachCartListeners();
+        }
+
+        /**
+         * Handles the click event for the Add to Cart buttons.
+         */
+        function handleAddToCartClick(event) {
+            const button = event.target;
+            const productId = parseInt(button.dataset.id);
+            const product = PRODUCTS.find(p => p.id === productId);
+
+            cartCount++;
+            cartCountEl.textContent = cartCount;
+
+            showNotification(`${product.name} added to cart!`, 'success');
+        }
+
+        /**
+         * Attaches event listeners to all 'Add to Cart' buttons.
+         */
+        function attachCartListeners() {
+            document.querySelectorAll('.add-to-cart-btn').forEach(button => {
+                button.removeEventListener('click', handleAddToCartClick); // Prevent multiple listeners
+                button.addEventListener('click', handleAddToCartClick);
+            });
+        }
+
+        // --- FILTER INITIALIZATION ---
+
+        /**
+         * Populates the Category and Size filters based on PRODUCT data.
+         */
+        function initializeFilters() {
+            // 1. Populate Categories
+            const allCategories = [...new Set(PRODUCTS.map(p => p.category))].sort();
+            allCategories.forEach(category => {
+                const id = `cat-${category.toLowerCase().replace(/\s/g, '-')}`;
+                categoryFilterEl.innerHTML += `
+                    <div class="flex items-center">
+                        <input id="${id}" type="checkbox" data-category="${category}" class="filter-checkbox h-4 w-4 text-primary rounded border-gray-300 focus:ring-primary">
+                        <label for="${id}" class="ml-3 text-sm text-gray-600">${category}</label>
+                    </div>
+                `;
+            });
+
+            // 2. Populate Sizes (Example sizes 6-12)
+            const availableSizes = [6, 7, 8, 9, 10, 11, 12];
+            availableSizes.forEach(size => {
+                sizeFilterEl.innerHTML += `
+                    <button data-size="${size}" class="size-button h-8 w-8 rounded-full border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-100 transition focus:outline-none focus:ring-2 focus:ring-primary">${size}</button>
+                `;
+            });
+
+            // 3. Set initial price display
+            maxPriceDisplayEl.textContent = `$${filters.maxPrice}`;
+        }
+
+        // --- EVENT HANDLERS ---
+
+        /**
+         * Handles the change event for all filter inputs.
+         */
+        function handleFilterChange(event) {
+            const target = event.target;
+
+            if (target === priceRangeEl) {
+                // Price Range
+                filters.maxPrice = parseFloat(target.value);
+                maxPriceDisplayEl.textContent = `$${filters.maxPrice}`;
+            } else if (target === searchEl) {
+                // Search Input
+                filters.search = target.value.trim();
+            } else if (target === sortByEl) {
+                // Sort By
+                filters.sortBy = target.value;
+            } else if (target.classList.contains('filter-checkbox')) {
+                // Category Checkboxes
+                const category = target.dataset.category;
+                if (target.checked) {
+                    filters.categories.add(category);
+                } else {
+                    filters.categories.delete(category);
+                }
+            }
+
+            renderProducts();
+        }
+
+        /**
+         * Handles the click event for size buttons.
+         */
+        function handleSizeClick(event) {
+            const button = event.target.closest('.size-button');
+            if (!button) return;
+
+            const size = button.dataset.size;
+            const isActive = filters.sizes.has(size);
+
+            if (isActive) {
+                filters.sizes.delete(size);
+                button.classList.remove('bg-primary', 'text-white', 'border-primary');
+                button.classList.add('bg-white', 'text-gray-700', 'border-gray-300');
+            } else {
+                filters.sizes.add(size);
+                button.classList.add('bg-primary', 'text-white', 'border-primary');
+                button.classList.remove('bg-white', 'text-gray-700', 'border-gray-300');
+            }
+
+            renderProducts();
+        }
+
+        // --- MOBILE MENU LOGIC ---
+        mobileFilterButton.addEventListener('click', () => {
+            filterMenu.classList.add('open');
+            // Add backdrop
+            const backdrop = document.createElement('div');
+            backdrop.id = 'filter-backdrop';
+            backdrop.className = 'fixed inset-0 bg-gray-900 bg-opacity-50 z-30 lg:hidden';
+            document.body.appendChild(backdrop);
+            document.body.classList.add('overflow-hidden'); // Prevent scrolling body
+            backdrop.addEventListener('click', closeMobileFilter);
+        });
+
+        function closeMobileFilter() {
+            filterMenu.classList.remove('open');
+            const backdrop = document.getElementById('filter-backdrop');
+            if (backdrop) {
+                backdrop.remove();
+            }
+            document.body.classList.remove('overflow-hidden');
+        }
+
+        closeFilterButton.addEventListener('click', closeMobileFilter);
+
+
+        // --- MAIN APPLICATION BOOTSTRAP ---
+        window.onload = function() {
+            // Initialize filter components
+            initializeFilters();
+
+            // Render initial product list
+            renderProducts();
+
+            // Global event listener for all filter controls
+            document.querySelectorAll('.filter-checkbox, #price-range, #search, #sort-by').forEach(element => {
+                element.addEventListener('input', handleFilterChange);
+            });
+
+            // Specific click listener for size buttons
+            sizeFilterEl.addEventListener('click', handleSizeClick);
+        };
+    </script>
+</body>
+</html>
